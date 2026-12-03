@@ -66,8 +66,10 @@ for _ in $(seq 1 45); do
   sleep 2
 done
 web=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3080/)
+ts_name=$(tailscale status --json 2>/dev/null | grep -oP '"DNSName":\s*"\K[^"]+' | head -1 | sed 's/\.$//')
+ts_ip=$(tailscale ip -4 2>/dev/null | head -1)
 ts=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 \
-  --resolve julian-pc.tail6db58d.ts.net:443:100.79.241.31 https://julian-pc.tail6db58d.ts.net/)
+  --resolve "$ts_name:443:$ts_ip" "https://$ts_name/")
 inst=$(strings "$HOME/.local/lib/phantom-desktop/codeg" | grep -c 'Permisos: autom')
 log "verificación: telegram=$tg web=$web tailscale=$ts botón_instalado=$inst"
 
